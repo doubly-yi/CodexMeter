@@ -53,6 +53,6 @@ node --test test/*.test.mjs
 
 ## 来源与参考
 
-- 基于原作者 [Nobody0803102 的 Codex Dashboard 0.1.7](https://github.com/Nobody0803102/codex-dashboard/tree/fde0a8d40a67a449cdf002167de56db81ea47844) 适配了用量统计、输入框定位、界面和相关测试。该版本未附许可证，本仓库保留为私有项目。
+- 用量统计、输入框定位、界面和相关测试改编自 [Nobody0803102 的 Codex Dashboard 0.1.7](https://github.com/Nobody0803102/codex-dashboard/tree/fde0a8d40a67a449cdf002167de56db81ea47844)。该上游版本未附许可证。
 - macOS 启动时建立私有管道的思路参考 [Mygod/codex-more-details](https://github.com/Mygod/codex-more-details)。
 - [Antigrative Dashboard](https://github.com/YOU-SHOULD-KNOW-ME/antigrative-dashboard) 和 [Codex Dream Skin](https://github.com/Fei-Away/Codex-Dream-Skin) 是原项目列出的参考项目。CodexMeter 未捆绑这两个项目，也无需安装它们。
