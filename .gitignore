@@ -1,0 +1,14 @@
+.DS_Store
+._*
+*.app/
+*.dmg
+*.zip
+*.log
+*.jsonl
+.env
+.env.*
+node_modules/
+/dist/
+/build/
+/fixture/temp-*/
+/fixture/*.png

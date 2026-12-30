@@ -1,0 +1,86 @@
+:host {
+  all: initial;
+  color-scheme: light dark;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  align-self: center;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-app-region: no-drag;
+  --ink: var(--color-text-primary-surface,light-dark(#1d2023,#f2f3f4));
+  --muted: var(--app-color-text-foreground-secondary,light-dark(#60666d,#b1b6bd));
+  --border: light-dark(#e1e3e7,#414348);
+  --surface: var(--app-color-background-editor-opaque,light-dark(#fff,#242528));
+  --accent: light-dark(#1768ba,#88c3ff);
+  --hover: color-mix(in srgb,var(--ink) 7%,transparent);
+  font: 12px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+:host([data-appearance="dark"]) { color-scheme:dark }
+:host([data-appearance="light"]) { color-scheme:light }
+:host([data-placement="row"]) {
+  display:flex;
+  width:100%;
+  min-width:0;
+  justify-content:flex-end;
+  margin:0 0 3px;
+  grid-column:1/-1;
+}
+* { box-sizing: border-box }
+[hidden] { display:none!important }
+button { font:inherit; color:inherit; padding:0; background:none; border:0; border-radius:7px; cursor:pointer; white-space:nowrap }
+button:focus-visible,.content:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+button:hover,.metric[aria-expanded="true"] { background:var(--hover); color:var(--ink) }
+.bar { display:flex; flex:0 0 auto; align-items:center; gap:1px; width:max-content; font-size:12px; color:var(--muted) }
+.metric { height:26px; display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:0 6px; letter-spacing:-.1px }
+.metric svg { flex:none; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+.metric.near { color:light-dark(#9b5711,#fac37e) }
+:host([data-tight]) .bar { font-size:11px; gap:0 }
+:host([data-tight]) .metric { gap:3px; padding:0 3px }
+:host([data-tight]) svg { width:12px; height:12px }
+:host([data-stack]) .bar { display:grid; grid-template-columns:auto auto; justify-items:end }
+.panel {
+  position:fixed;
+  z-index:2147480000;
+  inset:auto;
+  margin:0;
+  padding:0;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:15px;
+  width:min(356px,calc(100vw - 16px));
+  max-height:calc(100vh - 16px);
+  overflow:auto;
+  color:var(--ink);
+  box-shadow:0 8px 38px #0002,0 1px 5px #0001;
+  font:inherit;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  overscroll-behavior:contain;
+  -webkit-app-region:no-drag;
+}
+.heading,.line,.foot,.languages,.tabs { display:flex; align-items:center }
+.heading { padding:12px 14px 7px; gap:9px }
+h2 { font-size:14px; font-weight:620; margin:0; white-space:nowrap }
+.state,.muted,.note { color:var(--muted); font-size:12px }
+.state { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.dismiss { font:18px/24px system-ui; width:24px; color:var(--muted) }
+.tabs { padding:0 10px; border-bottom:1px solid var(--border); gap:2px }
+.tab { flex:1; min-width:0; padding:6px 2px 8px; color:var(--muted); border-bottom:2px solid transparent; border-radius:6px 6px 0 0 }
+.tab[aria-selected="true"] { font-weight:600; color:var(--ink); border-bottom-color:var(--ink) }
+.content { max-height:min(354px,55vh); overflow:auto; padding:9px 15px 12px; overscroll-behavior:contain }
+.line { justify-content:space-between; gap:12px; padding:4px 0; font-size:13px }
+.line span { overflow-wrap:anywhere }
+strong { font-weight:550; text-align:right; white-space:nowrap; user-select:text }
+h3 { margin:4px 0; font-size:12px; font-weight:580; color:var(--muted) }
+.line+h3 { border-top:1px solid var(--border); padding-top:12px; margin-top:8px }
+.note { margin:6px 0 2px }
+progress { width:100%; display:block; height:6px; margin:4px 0; accent-color:var(--accent); border-radius:5px; overflow:hidden }
+progress::-webkit-progress-bar { background:var(--hover) }
+progress::-webkit-progress-value { background:var(--accent); border-radius:4px }
+.foot { justify-content:space-between; border-top:1px solid var(--border); padding:9px 14px; flex-wrap:wrap; gap:4px }
+.languages { gap:2px; font-size:12px; color:var(--muted) }
+.language { padding:4px 7px }
+.language[aria-pressed="true"] { background:var(--hover); color:var(--ink); font-weight:560 }
