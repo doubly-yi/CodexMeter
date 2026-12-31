@@ -32,7 +32,7 @@ export function dashboardUI(css, findComposer, appName) {
   const nf = (value, max = 0) => value == null ? '—' :
     new Intl.NumberFormat(locale, { maximumFractionDigits: max }).format(value)
   const percent = value => value == null ? '—' : nf(value, 1) + '%'
-  const speed = value => value == null ? '—' : nf(value, 1) + ' tok/s'
+  const speed = (value, unit = 'tok/s') => value == null ? '—' : nf(value, 1) + ' ' + unit
   const time = value => value == null ? '—' : nf(value / 1000, 2) + ' s'
   const date = value => value == null ? '—' : new Intl.DateTimeFormat(locale, {
     month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -222,13 +222,14 @@ export function dashboardUI(css, findComposer, appName) {
     const u = s?.usage
     const mainQuota = (s?.quota ?? []).filter(q => q.id === 'codex')
     const fallbackQuota = mainQuota.length ? mainQuota : s?.quota ?? []
-    const stripText = [s?.speed.average == null ? '—' : nf(s.speed.average,1) + ' t/s',
+    const latestSpeed = s?.speed.latest
+    const stripText = [speed(latestSpeed, 't/s'),
       percent(s?.cache.percent), percent(s?.context?.percent), short(u?.total)]
     bar.setAttribute('aria-label',t(0))
     for (let i = 0; i < 4; i++) {
-      const detail = i === 0 ? speed(s?.speed.average) : i === 3 ? nf(u?.total) : stripText[i]
+      const detail = i === 0 ? speed(latestSpeed) : i === 3 ? nf(u?.total) : stripText[i]
       setText(values[i], stripText[i])
-      strip[i].setAttribute('aria-label', t(i+1) + ' ' + detail)
+      strip[i].setAttribute('aria-label', t(i === 0 ? 8 : i+1) + ' ' + detail)
       strip[i].setAttribute('aria-expanded', String(!panel.hidden && tab === i))
     }
     strip[2].classList.toggle('near', s?.context?.percent >= 85)
@@ -253,8 +254,8 @@ export function dashboardUI(css, findComposer, appName) {
       note(offline ? t(40) : t(21))
     } else if (tab === 0) {
       section(t(6))
+      line(t(8), speed(latestSpeed))
       line(t(7), speed(s.speed.average))
-      line(t(8), speed(s.speed.latest))
       line(t(9), time(s.speed.modelMs))
       line(t(10), time(s.speed.tools))
       line(t(11), time(s.speed.ttft))

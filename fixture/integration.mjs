@@ -17,7 +17,7 @@ const now = Date.now()
 const row = (t,v,offset=0)=>JSON.stringify({timestamp:new Date(now-18000+offset).toISOString(),type:t,payload:v})+'\n'
 const logfile = i=>join(root,'sessions','rollout-'+ids[i]+'.jsonl')
 for(const i of [0,1]){
-  const stats={input_tokens: i ? 24000 : 140000, cached_input_tokens:i ? 12000 : 126000, output_tokens:i ? 250 : 470}
+  const stats={input_tokens: i ? 24000 : 140000, cached_input_tokens:i ? 12000 : 126000, output_tokens:i ? 619 : 470}
   writeFileSync(logfile(i),row('session_meta',{id:ids[i],creator_account_id:'local-sample'})+
     row('turn_context',{model:'GPT-5.5'})+row('event_msg',{type:'task_started'})+
     row('token_usage_record',{response_id:'example-'+i,usage:stats},10000)+
@@ -114,10 +114,26 @@ try {
   await delay(50)
   check((await snapshot()).bar.every(v=>v==='—'),'previous data cleared on thread change')
   await sync()
-  check((await snapshot()).bar[3]==='24.3K','the other thread shows only its own usage')
-  appendFileSync(logfile(1),row('token_usage_record',{response_id:'second',usage:{input_tokens:500,output_tokens:250}},12000))
+  s=await snapshot()
+  check(s.bar[0]==='61.9 t/s' && s.bar[3]==='24.6K','the other thread shows only its own speed and usage')
+  await click('buttons[0]')
+  await mouse('mouseMoved',{x:3,y:2})
+  appendFileSync(logfile(1),row('event_msg',{type:'task_started'},11000))
   await sync()
-  check((await snapshot()).bar[3]==='25K','automatic refresh picks up appended data')
+  check((await snapshot()).bar[0]==='61.9 t/s','pending response keeps the last measured speed')
+  // The newest response is 161 / 5 = 32.2 tok/s. The session is (619 + 161) / (10 + 5) = 52 tok/s.
+  appendFileSync(logfile(1),row('token_usage_record',{response_id:'second',usage:{input_tokens:220,output_tokens:161}},16000)+
+    row('event_msg',{type:'task_complete',duration_ms:5000},16100))
+  await sync()
+  s=await snapshot()
+  check(s.bar[3]==='25K','automatic refresh picks up appended data')
+  check(s.bar[0]==='32.2 t/s','toolbar uses the latest response instead of the weighted session average')
+  check(await control('return buttons[0].getAttribute("aria-label")')==='最近一次响应 32.2 tok/s','accessible speed label matches the toolbar')
+  const speeds=await control('return [...panel.querySelectorAll(".line")].slice(0,2).map(row=>[...row.children].map(el=>el.textContent))')
+  assert.deepEqual(speeds,[['最近一次响应','32.2 tok/s'],['会话加权速度','52 tok/s']])
+  check(s.open && s.active==='速度','pinned speed details update with both rates')
+  await screenshot('speed',{x:0,y:0,width:960,height:615})
+  await escape()
   await control('port.dataset.aboveComposerConversationId="'+ids[2]+'"')
   await sync()
   check((await snapshot()).bar.every(v=>v==='—'),'unknown thread never uses another thread')
